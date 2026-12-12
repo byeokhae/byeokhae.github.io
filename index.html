@@ -57,7 +57,10 @@
   /* 오른쪽 위 버튼들 */
   .top{position:absolute;right:max(4vw,20px);top:max(5vh,20px);display:flex;align-items:center;gap:16px;font-size:11px;letter-spacing:.25em;color:var(--muted);z-index:20;}
   .top button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:6px 0;cursor:pointer;display:flex;align-items:center;gap:.7em;transition:color .2s;}
-  .top button:hover,.bgm.on #bgmBtn{color:var(--strong);}
+  .top button:hover,.bgm.on #bgmBtn,.stage[data-theme="light"] #themeBtn{color:var(--strong);}
+  /* 라이트모드 동그라미 — 다크일 땐 비어 있고, 라이트일 땐 채워져요 */
+  #themeBtn .tg{display:block;width:9px;height:9px;border-radius:50%;border:1px solid currentColor;background:transparent;transition:background .3s;}
+  .stage[data-theme="light"] #themeBtn .tg{background:currentColor;}
   .bgm{display:flex;align-items:center;gap:12px;}
   .bgm .no{opacity:.7;}
   .bgm #bgmNext{letter-spacing:0;}
@@ -285,8 +288,9 @@
     <button type="button" class="orb" data-open="sea"   data-side="left"  style="left:442px;top:619px"  aria-label="blue sea 열기"><span class="dot"></span><span class="lb">BLUE SEA</span></button>
   </div>
 
-  <!-- 오른쪽 위: BGM -->
+  <!-- 오른쪽 위: 라이트모드 · BGM -->
   <div class="top">
+    <button type="button" id="themeBtn" aria-label="라이트모드 켜기" title="라이트모드"><span>LIGHT</span><span class="tg" aria-hidden="true"></span></button>
     <div class="bgm" id="bgm">
       <button type="button" id="bgmBtn" aria-label="배경음악 켜기">
         <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -525,6 +529,17 @@
   orbs.forEach(function(o){ o.addEventListener('click', function(){ openSec(o.getAttribute('data-open')); }); });
   document.getElementById('pClose').addEventListener('click', closeBox);
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeBox(); });
+
+  /* 라이트모드 버튼 — 고른 모드는 다음에 들어와도 기억해요 */
+  var themeBtn = document.getElementById('themeBtn');
+  function setTheme(light){
+    if (light) stage.setAttribute('data-theme', 'light'); else stage.removeAttribute('data-theme');
+    themeBtn.setAttribute('aria-label', light ? '라이트모드 끄기' : '라이트모드 켜기');
+    try { localStorage.setItem('bluesea-theme', light ? 'light' : 'dark'); } catch (e) {}
+  }
+  var savedTheme = null; try { savedTheme = localStorage.getItem('bluesea-theme'); } catch (e) {}
+  setTheme(savedTheme === 'light');
+  themeBtn.addEventListener('click', function(){ setTheme(stage.getAttribute('data-theme') !== 'light'); });
 
   /* luv 알약 — 하나를 열면 나머지는 닫혀요 */
   document.querySelectorAll('.pill').forEach(function(d){
